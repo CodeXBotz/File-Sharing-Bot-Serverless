@@ -1,11 +1,13 @@
 import { api, tasks } from 'sdk';
 import { removeChannel, toggleJoinRequest } from '../lib/channels.js';
 import { aboutPage, fsubPage, pickChatPage } from '../lib/pages.js';
+import { loadSettings } from '../lib/settings.js';
 import { isAdmin } from '../lib/users.js';
 
 export default async function (query) {
   const { data, message } = query;
   if (!data || message?.chat.type !== 'private') return;
+  await loadSettings();
   let alert;
   try {
     await handle(query, data, message);

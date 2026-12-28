@@ -1,6 +1,6 @@
 // Sends a link's posts. A long batch continues in the "deliver" task, because one run can't send it all.
 import { api, tasks } from 'sdk';
-import { config } from './config.js';
+import { config } from './settings.js';
 import { fill, escapeHtml } from './html.js';
 import { channelId, linkTo } from './links.js';
 import { loadPosts } from './posts.js';

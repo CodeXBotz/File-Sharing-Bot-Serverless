@@ -1,11 +1,12 @@
 import { api, cache, db } from 'sdk';
-import { config } from './config.js';
+import { config } from './settings.js';
 
 // Accepts the channel id with or without its -100 prefix.
-export function channelId() {
-  const digits = String(config.CHANNEL_ID).replace(/^-/, '');
+export function toChannelId(id) {
+  const digits = String(id).replace(/^-/, '');
   return Number(/^100\d{10,}$/.test(digits) ? `-${digits}` : `-100${digits}`);
 }
+export const channelId = () => toChannelId(config.CHANNEL_ID);
 
 export async function botUsername() {
   const known = await cache.get('username');

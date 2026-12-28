@@ -1,6 +1,6 @@
 // The channels and groups people must join (force-sub).
 import { api, db, kv } from 'sdk';
-import { config } from './config.js';
+import { config } from './settings.js';
 import { isAdmin } from './users.js';
 
 const REQUEST_TTL = 7 * 24 * 3600;

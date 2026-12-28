@@ -1,9 +1,9 @@
 import { api, kv } from 'sdk';
 import { missingChannels, saveChannel } from '../lib/channels.js';
-import { config } from '../lib/config.js';
+import { config, isOwner, loadSettings } from '../lib/settings.js';
 import { deliver } from '../lib/deliver.js';
 import { botUsername, channelId, linkMessage, linkStats, linkTo, newCode, openLink, saveLink } from '../lib/links.js';
-import { fsubPage, joinPage, startPage } from '../lib/pages.js';
+import { fsubPage, joinPage, settingsPage, startPage } from '../lib/pages.js';
 import { describe, storePost } from '../lib/posts.js';
 import { addUser, countUsers, isAdmin } from '../lib/users.js';
 
@@ -19,9 +19,11 @@ const say = (message, content) =>
 
 export default async function (message) {
   if (message.chat.type !== 'private') return;
+  await loadSettings();
   const [, command, argument] = message.text?.match(/^\/(\w+)(?:@\w+)?(?:\s+(\S+))?/) ?? [];
   if (command === 'start') return start(message, argument);
 
+  if (command === 'settings' && isOwner(message.from.id)) return say(message, settingsPage());
   if (isAdmin(message.from.id)) {
     if (message.chat_shared) return addForceSub(message);
     const key = questionKey(message.chat.id);

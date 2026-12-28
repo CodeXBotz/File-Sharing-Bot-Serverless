@@ -25,6 +25,7 @@ export const kv = {
   delete: async (k) => store.delete(k),
 };
 export const cache = kv;
+export class EndpointError extends Error {}
 
 export const tasks = {
   enqueue: async (name, input, options) => void queue.push({ name, input: JSON.parse(JSON.stringify(input)), options }),

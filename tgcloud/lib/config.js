@@ -1,7 +1,11 @@
-// Everything you can set. Only ADMINS and CHANNEL_ID are required.
+// The starting settings. Only ADMINS is required here: the people listed in it are the owners,
+// and they can change the rest in the bot with /settings. What is saved there wins over this file.
 export const config = {
   // Telegram user ids of the admins. The first one is shown as the owner in "About Me".
   ADMINS: [],
+
+  // Address of the settings page, for /settings. `npx tgcloud push` prints it: https://app<id>.tgcloud.ai/
+  APP_URL: '',
 
   // The channel that stores the files. The bot must be an admin there.
   // Links point into this channel, so changing it later breaks every existing link.

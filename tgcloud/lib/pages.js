@@ -1,4 +1,4 @@
-import { config } from './config.js';
+import { config } from './settings.js';
 import { fill, personValues } from './html.js';
 import { linkTo } from './links.js';
 import { listChannels } from './channels.js';
@@ -32,6 +32,11 @@ export async function joinPage(user, channels, code) {
   if (code) rows.push([{ text: '🔄 Try Again', style: 'success', url: await linkTo(code) }]);
   return page(fill(config.FORCE_SUB_MESSAGE, personValues(user)), rows);
 }
+
+export const settingsPage = () =>
+  config.APP_URL
+    ? { text: '⚙️ Change how the bot works.', reply_markup: { inline_keyboard: [[{ text: 'Open settings', style: 'primary', web_app: { url: config.APP_URL } }]] } }
+    : { text: 'Set APP_URL in tgcloud/lib/config.js to the address that "npx tgcloud push" prints, then push again.' };
 
 export async function fsubPage() {
   const channels = await listChannels();

@@ -16,6 +16,9 @@ const onChannelPost = await handler('channel_post');
 const onEditedPost = await handler('edited_channel_post');
 const onJoinRequest = await handler('chat_join_request');
 
+const endpoint = async (name, input, from) =>
+  (await import(`../tgcloud/endpoints/${name}.js`)).default(input, { initData: { user: { id: from } } });
+
 const ME = 42;
 const ADMIN = 7;
 const CHANNEL = -1001234567890;
@@ -290,4 +293,56 @@ test('broadcast asks first, resumes after a rate limit and forgets people who le
   assert.match(last('sendMessage').text, /Total Users: <code>30.*\nSuccessful: <code>28.*\nBlocked Users: <code>1.*\nDeleted Accounts: <code>1/);
   await onMessage(msg({ text: '/users' }, ADMIN));
   assert.match(last('sendMessage').text, /^28 users/);
+});
+
+test('only owners open and change the settings', async () => {
+  config.APP_URL = 'https://app1.tgcloud.ai/';
+  await onMessage(msg({ text: '/settings' }, ADMIN));
+  assert.equal(last('sendMessage').reply_markup.inline_keyboard[0][0].web_app.url, config.APP_URL);
+  await endpoint('saveSettings', { ADMINS: [ME] }, ADMIN);
+  await onMessage(msg({ text: '/stats' }));
+  assert.match(last('sendMessage').text, /Users:/); // now an admin...
+  await onMessage(msg({ text: '/settings' }));
+  assert.match(last('sendMessage').text, /only a File Share bot/); // ...but not an owner
+  for (const name of ['getSettings', 'saveSettings']) await assert.rejects(endpoint(name, {}, ME), /Only the bot's owners/);
+  await onMessage(msg({ text: '/stats' }, ADMIN));
+  assert.match(last('sendMessage').text, /Users:/); // owners stay admins
+});
+
+test('saved settings are used, and unsaved ones keep following config.js', async () => {
+  await endpoint('saveSettings', { START_MESSAGE: 'Hi {first}', PROTECT_CONTENT: true }, ADMIN);
+  await endpoint('saveSettings', { AUTO_DELETE_TIME: 60 }, ADMIN);
+  config.USER_REPLY_TEXT = 'from file';
+  await onMessage(msg({ text: '/start' }));
+  assert.equal(last('sendMessage').text, 'Hi A&lt;b&gt;');
+  await onMessage(msg({ text: 'x' }));
+  assert.equal(last('sendMessage').text, 'from file');
+  await open(await batch(1, 1));
+  assert.equal(last('copyMessages').protect_content, true);
+  assert.equal(queue[0].options.delay, 60);
+  const shown = await endpoint('getSettings', {}, ADMIN);
+  assert.equal(shown.AUTO_DELETE_TIME, 60);
+  assert.deepEqual(shown.ADMINS, []);
+  assert.equal('APP_URL' in shown, false);
+});
+
+test('settings that would break the bot are refused', async () => {
+  const refuses = (input, reason) => assert.rejects(endpoint('saveSettings', input, ADMIN), reason);
+  await refuses({ APP_URL: 'https://evil.example' }, /Unknown setting/);
+  await refuses({ PROTECT_CONTENT: 'yes' }, /could not be read/);
+  await refuses({ AUTO_DELETE_TIME: 90000 }, /86400/);
+  await refuses({ ADMINS: ['1'] }, /user ids/);
+  await refuses({ START_MESSAGE: ' ' }, /can't be empty/);
+  respond.sendMessage = fail("Bad Request: can't parse entities: Unclosed tag");
+  await refuses({ START_MESSAGE: '<b>x' }, /Start message.*Unclosed tag/);
+  respond.getChat = fail('Bad Request: chat not found');
+  await refuses({ CHANNEL_ID: 555 }, /channel.*chat not found/i);
+  respond.getChat = () => ({ type: 'channel' });
+  respond.getChatMember = () => ({ status: 'administrator', can_post_messages: true });
+  await refuses({ CHANNEL_ID: 555 }, /edit messages/);
+  assert.equal(store.has('settings'), false);
+  respond.getChatMember = () => ({ status: 'administrator', can_post_messages: true, can_edit_messages: true });
+  await endpoint('saveSettings', { CHANNEL_ID: 555 }, ADMIN);
+  assert.equal(last('getChat').chat_id, -100555);
+  assert.equal(store.get('settings').CHANNEL_ID, -100555);
 });

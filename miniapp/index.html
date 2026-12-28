@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bot settings</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <p id="status" role="status">Loading the settings…</p>
+    <form id="form" novalidate hidden>
+      <fieldset>
+        <legend>Files</legend>
+        <label class="field">Storage channel id
+          <input name="CHANNEL_ID" data-type="id" inputmode="numeric" autocomplete="off" placeholder="-1001234567890" />
+          <small>The bot must be an admin there. Changing it breaks every existing link.</small>
+        </label>
+        <label class="field">Delete delivered files after (seconds)
+          <input name="AUTO_DELETE_TIME" data-type="number" inputmode="numeric" autocomplete="off" />
+          <small>Up to 86400, which is 24 hours. 0 keeps the files.</small>
+        </label>
+        <label class="field">File caption
+          <textarea name="CUSTOM_CAPTION" rows="2"></textarea>
+          <small>For documents, videos, audio and GIFs. Use {filename} and {previouscaption}. Leave empty to keep the original.</small>
+        </label>
+        <label class="switch"><span>Block forwarding and saving</span><input type="checkbox" role="switch" name="PROTECT_CONTENT" /></label>
+        <label class="switch"><span>Hide share buttons in the storage channel</span><input type="checkbox" role="switch" name="DISABLE_CHANNEL_BUTTON" /></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Access</legend>
+        <label class="field">More admins
+          <input name="ADMINS" data-type="ids" autocomplete="off" placeholder="123456789 987654321" />
+          <small>User ids with spaces between them. Admins can store files and broadcast, but can't open this page.</small>
+        </label>
+        <label class="switch"><span>Let everyone store files</span><input type="checkbox" role="switch" name="PUBLIC_SHARING" /></label>
+        <label class="switch"><span>Accept links from the old Python bot<small>People can guess links to your other files from an old link.</small></span><input type="checkbox" role="switch" name="OLD_LINKS" /></label>
+        <p class="note">To choose the chats people must join, send /fsub to the bot.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Messages</legend>
+        <p class="note">You can use Telegram HTML, such as &lt;b&gt;bold&lt;/b&gt;. The start and join messages also accept {first}, {last}, {username}, {mention} and {id}.</p>
+        <label class="field">Start message<textarea name="START_MESSAGE" rows="4"></textarea></label>
+        <label class="field">Start photo
+          <input name="START_PIC" autocomplete="off" autocapitalize="off" placeholder="https://example.com/photo.jpg" />
+          <small>A link or a file id. Leave empty for no photo.</small>
+        </label>
+        <label class="field">Join message<textarea name="FORCE_SUB_MESSAGE" rows="3"></textarea></label>
+        <label class="field">Notice before deleting
+          <textarea name="AUTO_DELETE_MSG" rows="3"></textarea>
+          <small>{time} becomes a countdown, like “in 10 minutes”.</small>
+        </label>
+        <label class="field">Notice after deleting<textarea name="AUTO_DEL_SUCCESS_MSG" rows="2"></textarea></label>
+        <label class="field">Reply to other messages
+          <textarea name="USER_REPLY_TEXT" rows="2"></textarea>
+          <small>Leave empty to stay silent.</small>
+        </label>
+      </fieldset>
+
+      <footer>
+        <p id="message" role="alert" hidden></p>
+        <button type="submit" id="save" disabled>Save</button>
+      </footer>
+    </form>
+  </body>
+</html>

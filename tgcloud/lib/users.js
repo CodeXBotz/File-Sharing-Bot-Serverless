@@ -1,5 +1,5 @@
 import { db } from 'sdk';
-import { config } from './config.js';
+import { config } from './settings.js';
 
 export const isAdmin = (id) => config.ADMINS.includes(id);
 

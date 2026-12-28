@@ -1,6 +1,6 @@
 // Posts in the storage channel.
 import { api, db, tasks } from 'sdk';
-import { config } from './config.js';
+import { config } from './settings.js';
 import { toHtml } from './html.js';
 import { botUsername, channelId, linkMessage, linkTo, newCode, saveLink, shareRow } from './links.js';
 

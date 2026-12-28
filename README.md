@@ -12,6 +12,7 @@ This is a JavaScript rewrite of [CodeXBotz/File-Sharing-Bot](https://github.com/
 - Supports join requests: people get their files as soon as they ask to join.
 - Deletes delivered files after a time you choose, then offers a button to get them again.
 - Can block forwarding and saving, and can add your own caption to documents, videos, audio and GIFs.
+- Has a settings page inside Telegram, so you can change how it works without deploying again.
 - Broadcasts a message to everyone who has used the bot.
 
 ## Set up
@@ -19,7 +20,7 @@ This is a JavaScript rewrite of [CodeXBotz/File-Sharing-Bot](https://github.com/
 You need [Node.js](https://nodejs.org) and a bot from [@BotFather](https://t.me/BotFather).
 
 1. Create a private channel for the files and make your bot an admin there, with the rights to post and edit messages.
-2. Open `tgcloud/lib/config.js` and fill in `ADMINS` (your Telegram user id) and `CHANNEL_ID`. Every other setting is optional and explained in that file.
+2. Open `tgcloud/lib/config.js` and put your Telegram user id in `ADMINS`. The people listed there are the bot's owners.
 3. Install the tools, link the bot, deploy the code and create the tables:
 
    ```
@@ -31,13 +32,23 @@ You need [Node.js](https://nodejs.org) and a bot from [@BotFather](https://t.me/
 
 If the same bot is still running somewhere else, stop that program first, or both will answer.
 
-After changing the settings, run `npx tgcloud push` again.
+4. `push` prints the address of the settings page, `https://app<id>.tgcloud.ai/`. Put it in `APP_URL` in `tgcloud/lib/config.js` and run `npx tgcloud push` again.
+5. Send `/settings` to the bot and enter the storage channel's id.
+
+## Settings
+
+Send `/settings` to open the settings page. Only owners can use it. Admins you add on the page can store files, manage `/fsub` and broadcast, but can't change the settings.
+
+The bot checks a change before it saves it: it makes sure it can post in the storage channel, and tries each new message by sending it to you and deleting it again.
+
+`tgcloud/lib/config.js` holds the starting values. Once you save a setting on the page, the saved value wins over the file.
 
 ## Commands
 
 | Command | Who | What it does |
 |---|---|---|
 | `/start` | everyone | Start the bot, or open a link |
+| `/settings` | owners | Open the settings page |
 | `/genlink` | admins | Link to one post that is already in the channel |
 | `/batch` | admins | One link for up to 1000 posts in a row |
 | `/fsub` | admins | Add or remove the chats people must join, and switch join requests on or off |
@@ -49,6 +60,7 @@ After changing the settings, run `npx tgcloud push` again.
 ## Moving from the Python bot
 
 - Set `OLD_LINKS` to `true` to keep your old links working. It needs the same bot and the same channel. Old links are guessable: anyone who has one can work out the links to your other files. New links use random codes.
+- The other environment variables are now on the settings page.
 - `FORCE_SUB_CHANNEL` and `JOIN_REQUEST_ENABLED` are gone. Use `/fsub`.
 - The user list starts empty. People are added again when they next press Start.
 - Custom captions, and buttons that posts had of their own, apply only to posts added after this bot took over the channel. The Bot API can't read older posts.
